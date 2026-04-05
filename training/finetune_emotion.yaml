@@ -1,0 +1,31 @@
+# Emotion Classifier — Oumi LoRA Fine-tuning Config
+# Fine-tunes Qwen2.5-0.5B to classify emotions from text
+# Usage: oumi train --config finetune_emotion.yaml
+
+model:
+  model_name: "Qwen/Qwen2.5-0.5B-Instruct"
+  trust_remote_code: true
+
+training:
+  method: lora
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_target_modules:
+    - q_proj
+    - v_proj
+  
+  epochs: 5
+  batch_size: 16
+  learning_rate: 2.0e-4
+  warmup_steps: 30
+  max_seq_length: 128
+  gradient_accumulation_steps: 1
+  
+  output_dir: "./models/emotion-classifier"
+  save_strategy: "epoch"
+  logging_steps: 10
+
+dataset:
+  train_file: "./data/emotion_train.jsonl"
+  format: "chat"

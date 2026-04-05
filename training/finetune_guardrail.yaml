@@ -1,0 +1,27 @@
+# Training Data — Guardrail (Safety Filter)
+# Fine-tunes SLM to filter unsafe railway queries (fraud, PII extraction, etc.)
+
+model:
+  model_name: "Qwen/Qwen2.5-0.5B-Instruct"
+
+training:
+  output_dir: "./output/guardrail_railway"
+  num_train_epochs: 5
+  learning_rate: 2.0e-4
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 2
+
+peft:
+  peft_method: "lora"
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "v_proj"
+
+data:
+  dataset_name: "json"
+  train_file: "./data/guardrail_railway_train.jsonl"
+  text_column: "text"
+  max_seq_length: 256

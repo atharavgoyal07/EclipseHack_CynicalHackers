@@ -1,0 +1,46 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# RailVoice — Indian Railways Kiosk Assistant Fine-Tuning (Oumi SFT + QLoRA)
+# Fine-tunes Qwen2.5-3B-Instruct on 55 curated railway kiosk conversations
+# Optimized for NVIDIA RTX 3050 Laptop GPU (4 GB VRAM)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+model:
+  model_name: "Qwen/Qwen2.5-3B-Instruct"
+  trust_remote_code: true
+  torch_dtype_str: "bfloat16"
+
+data:
+  train:
+    datasets:
+      - dataset_name: "text_sft"
+        dataset_path: "C:/Users/athar/Desktop/hack-with-oumi-main/training/data/kiosk_finetune.jsonl"
+    collator_name: "text_completions_only_with_padding"
+    collator_kwargs:
+      instruction_template: "<|im_start|>user\n"
+      response_template: "<|im_start|>assistant\n"
+
+training:
+  output_dir: "./output/railvoice_kiosk"
+  trainer_type: "HF"
+  num_train_epochs: 3
+  learning_rate: 2.0e-4
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  logging_steps: 5
+  seed: 42
+  enable_gradient_checkpointing: true
+  use_peft: true
+
+peft:
+  q_lora: true
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  lora_target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
